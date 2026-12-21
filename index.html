@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Talk</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Talk">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#d93a2f">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#151515,#f2f2f2);--soft:light-dark(#f3f1ee,#1e1e1e);--line:light-dark(#e3dfda,#2e2e2e);--mute:light-dark(#5d5a56,#a9a6a2);--red:#d93a2f;--redk:light-dark(#b72e24,#ff6b5f);--sky:light-dark(#dcebf7,#1d2c39);--ok:light-dark(#1f7a4a,#5fd39a)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px;font-weight:600}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--red);color:#fff}
+.sec{background:var(--soft);color:var(--ink)}
+.ghost{background:transparent;color:var(--redk);padding:0 10px}
+#app{max-width:680px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+header b{font-weight:800;font-size:20px}
+header b i{font-style:normal;color:var(--red)}
+#hdr{display:flex;gap:4px;align-items:center}
+main{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+nav{display:flex;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border-radius:0;background:transparent;color:var(--mute)}
+nav button[aria-current=true]{color:var(--redk)}
+h1{font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800}
+h2{font-size:20px;margin:28px 0 10px;font-weight:800}
+p{margin:0 0 10px}
+a{color:var(--redk)}
+ol{padding-left:22px}ol li{margin-bottom:8px}
+.hero{background:var(--red);color:#fff;border-radius:24px;padding:28px 22px 24px;position:relative;overflow:hidden;min-height:38vh;display:flex;flex-direction:column;justify-content:flex-end}
+.hero svg{position:absolute;right:-30px;top:-20px;width:62%;max-width:300px}
+.hero .pri{background:#fff;color:var(--red);align-self:flex-start;font-size:17px;padding:0 26px;min-height:52px}
+.hero small{opacity:.9;display:block;margin-bottom:6px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--soft);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.card{background:var(--soft);border-radius:16px;padding:14px;margin-bottom:10px}
+.mode{display:inline-block;background:var(--sky);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.wrong{text-decoration:line-through;text-decoration-color:var(--red);color:var(--mute)}
+.right{color:var(--ok);font-weight:600}
+.tag{font-size:13px;color:var(--mute)}
+.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.a{background:var(--soft);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.u{background:var(--red);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.msg .say{display:block;margin-top:4px;min-height:32px;padding:0;background:none;color:var(--redk);font-size:14px}
+.typing{color:var(--mute);font-style:italic}
+.compose{border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px}
+.talk{width:84px;height:84px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--red);color:#fff;box-shadow:0 6px 18px rgba(217,58,47,.35)}
+.talk.on{background:#151515;box-shadow:0 0 0 8px rgba(217,58,47,.3)}
+.talk svg{width:34px;height:34px}
+.typerow{display:flex;gap:8px;width:100%}
+textarea,input[type=password],input[type=text]{flex:1;width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;resize:none;background:var(--bg);color:var(--ink);min-height:46px}
+.hint{font-size:13px;color:var(--mute);text-align:center}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:99px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:13px;color:var(--mute)}
+.bars i{display:block;width:100%;background:var(--red);border-radius:6px 6px 2px 2px;min-height:4px}
+.hrow{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.list button.sess{width:100%;text-align:left;border-radius:14px;background:var(--soft);color:var(--ink);padding:12px 14px;margin-bottom:8px;height:auto}
+.err{background:var(--sky);border-radius:14px;padding:12px;margin:10px 0}
+@media(prefers-reduced-motion:no-preference){.typing{animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.4}}.talk.on{animation:ring 1.4s infinite}@keyframes ring{50%{box-shadow:0 0 0 14px rgba(217,58,47,.15)}}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><b>Daily <i>Talk</i></b><span id="hdr"></span></header>
+  <main id="main"><p class="typing">Chargement…</p></main>
+  <div id="composer"></div>
+  <nav id="nav">
+    <button id="nHome" aria-current="true">Accueil</button>
+    <button id="nProg">Mes progrès</button>
+    <button id="nSet">Réglages</button>
+  </nav>
+</div>
+<audio id="player" playsinline></audio>
+<script>
+{
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (attrs||{})){
+    const v = attrs[k];
+    if (k === 'on') for (const ev in v) e.addEventListener(ev, v[ev]);
+    else if (k === 'cls') e.className = v;
+    else if (k === 'html') e.innerHTML = v; // fixed markup written in this file only
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const pad = n => String(n).padStart(2,'0');
+const dayKey = (d=new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmtDate = ms => new Date(ms).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const plural = (n,w) => `${n} ${w}${n>1?'s':''}`;
+const TYPES = {grammar:'Grammaire',conjugation:'Conjugaison',vocabulary:'Vocabulaire',word_order:"Ordre des mots",preposition:'Préposition',article:'Article',other:'Autre'};
+const API = 'https://generativelanguage.googleapis.com/v1beta';
+
+/* ---------- storage (on this phone only) ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('dt_'+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('dt_'+k, JSON.stringify(v)); }catch(e){} }
+};
+const S = {
+  view:'home', busy:false, err:'', rec:false,
+  key: store.get('key',''), models: store.get('models',null), voiceOn: store.get('voice',true),
+  sessions: store.get('sessions',[]), mistakes: store.get('mistakes',[]),
+  cur: store.get('cur',null), report:null, unclear:[]
+};
+if (!S.key) S.view='setup';
+else if (S.cur) S.view='talk';
+const save = () => { store.set('sessions',S.sessions); store.set('mistakes',S.mistakes); };
+
+/* ---------- derived ---------- */
+function streak(){
+  const days = new Set(S.sessions.map(s=>s.date));
+  let n=0, d=new Date();
+  if (!days.has(dayKey(d))) d.setDate(d.getDate()-1);
+  while (days.has(dayKey(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function richMode(){
+  const last = S.sessions.slice(0,3);
+  if (last.length < 3) return false;
+  const avg = last.reduce((a,s)=>a+(s.fluency||0),0)/3;
+  const errs = last.reduce((a,s)=>a+(s.mistakes?.length||0),0)/3;
+  return avg >= 7 && errs <= 3;
+}
+const reviewTargets = () => S.mistakes.filter(m=>!m.mastered).sort((a,b)=>(b.lastAt-a.lastAt)||(b.hits-a.hits)).slice(0,4);
+
+/* ---------- Gemini ---------- */
+class ApiErr extends Error{ constructor(status, msg){ super(msg); this.status=status; } }
+async function gem(model, body){
+  const r = await fetch(`${API}/models/${model}:generateContent`, {method:'POST', headers:{'content-type':'application/json','x-goog-api-key':S.key}, body:JSON.stringify(body)});
+  if (!r.ok){ let m=''; try{ m=(await r.json())?.error?.message||''; }catch(e){} throw new ApiErr(r.status, m); }
+  return r.json();
+}
+const textOf = j => (j?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+function parseJSON(t){ try{ return JSON.parse(t); }catch(e){ const m=t.match(/\{[\s\S]*\}/); if(m) try{ return JSON.parse(m[0]); }catch(e2){} return null; } }
+const ver = n => (n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]*1||0;
+
+async function pickModels(){
+  const r = await fetch(`${API}/models?pageSize=200`, {headers:{'x-goog-api-key':S.key}});
+  if (!r.ok){ let m=''; try{ m=(await r.json())?.error?.message||''; }catch(e){} throw new ApiErr(r.status,m); }
+  const list = ((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+  const bad = /tts|live|image|embed|transcribe|audio|robotics|computer|thinking|exp|gemma|aqa|learnlm|veo|imagen/i;
+  const flash = list.filter(n=>/^gemini-.*flash/.test(n) && !bad.test(n));
+  const byVer = (a,b)=> ver(b)-ver(a) || (/preview/.test(a)-/preview/.test(b)) || a.length-b.length;
+  const chat = flash.filter(n=>!/lite/.test(n)).sort(byVer);
+  const lite = flash.filter(n=>/lite/.test(n)).sort(byVer);
+  const tts = list.filter(n=>/tts/.test(n) && /flash/.test(n)).sort((a,b)=>(/lite/.test(a)-/lite/.test(b))||byVer(a,b));
+  if (!chat.length && !lite.length) throw new ApiErr(0,'Aucun modèle Gemini Flash disponible avec cette clé.');
+  S.models = {chat: chat[0]||lite[0], backup: lite[0]||chat[1]||chat[0], tts: tts[0]||null};
+  store.set('models', S.models);
+}
+async function chatCall(body){
+  try{ return await gem(S.models.chat, body); }
+  catch(e){
+    if ((e.status===429||e.status===503||e.status===404) && S.models.backup && S.models.backup!==S.models.chat) return gem(S.models.backup, body);
+    throw e;
+  }
+}
+function errText(e){
+  if (e?.status===429) return "Limite gratuite de Google atteinte pour le moment. Attends une minute (ou demain si c'est la limite du jour).";
+  if (e?.status===400 && /API key/i.test(e.message)) return "La clé Gemini n'est pas valide. Vérifie-la dans Réglages.";
+  if (e?.status===403) return "La clé Gemini est refusée. Vérifie-la dans Réglages.";
+  if (e instanceof TypeError) return "Pas de connexion internet ?";
+  return "Erreur de Gemini" + (e?.message ? ` : ${e.message}` : '.');
+}
+
+/* ---------- prompts ---------- */
+function convPrompt(){
+  const t = reviewTargets();
+  return `You are Sam, a warm, curious English conversation partner. You talk with Antonin, a French speaker at intermediate level who often searches for his words. Goal: he tells you about his day, out loud, in English.
+
+Each user turn is usually an audio recording of his voice. For every turn return JSON:
+- "heard": an exact transcript of what he said in the audio, word for word, KEEPING his grammar and vocabulary mistakes (do not correct them). Write French words as he said them. Empty string if there is no audio.
+- "unclear": English words in the audio that were hard to understand because of his pronunciation (written as the intended word). Empty list if none.
+- "reply": your answer as Sam.
+
+Rules for "reply":
+- English only, 1 to 3 short sentences, natural spoken English at B1 level. No lists, no emojis, no markdown.
+- React to what he said, then ask exactly ONE open follow-up question about his day (what he did, felt, ate, who he saw, plans for tonight or tomorrow).
+- Never point out or explain mistakes. When his sentence contains an error, naturally recast the correct form in your reply, as a friendly native speaker would. Example: he says "Yesterday I go to work", you say "Oh, you went to work yesterday? How was it?"
+- If he uses a French word or says he doesn't know how to say something, give him the English word inside your reply and keep going.
+- Encouraging but not over the top.
+${t.length ? `- From his past sessions he needs practice with these points. Without mentioning them, steer the conversation so he naturally has to use them (for example ask about yesterday to practise the past simple):\n${t.map(m=>`  * "${m.corrected}" (he said "${m.original}")`).join('\n')}` : ''}
+${richMode() ? '- He is getting comfortable. In your recasts, now and then use a richer word, phrasal verb or idiom that fits what he said, so he hears it in context.' : '- Keep your vocabulary simple and clear.'}
+- After about 10 exchanges, or if he says goodbye, suggest ending the session warmly.`;
+}
+const turnSchema = {type:'OBJECT', properties:{heard:{type:'STRING'}, unclear:{type:'ARRAY', items:{type:'STRING'}}, reply:{type:'STRING'}}, required:['heard','reply']};
+
+function reportPrompt(){
+  const t = reviewTargets();
+  const transcript = S.cur.messages.map(m=>`${m.r==='a'?'SAM':'ANTONIN'}: ${m.t}`).join('\n');
+  return `You are an English teacher for a French speaker (intermediate). Below is a spoken conversation, transcribed. Analyse ONLY Antonin's lines and return JSON with exactly these keys:
+{
+ "summary_fr": "2-3 phrases en français, bienveillantes, sur la séance",
+ "strengths_fr": ["1 à 3 points forts, en français"],
+ "fluency": integer 1-10 (ease and length of his answers, 5 = gets by with effort),
+ "mistakes": [ {"original": "his exact phrase", "corrected": "corrected phrase", "type": one of "grammar","conjugation","vocabulary","word_order","preposition","article","other", "explanation_fr": "explication courte en français, avec la règle"} ],
+ "vocab": [ {"basic": "simple word he used", "richer": "richer alternative", "example": "short English example"} ],
+ "review": [ {"id": "target id", "result": "correct" | "repeated" | "not_used"} ]
+}
+Rules: grammar and conjugation first; at most 6 mistakes, the most useful ones; ignore punctuation. "vocab": 0 to 3 items${richMode()?', he is ready for richer vocabulary':''}.
+"review": for each target below, did he use that structure correctly this session, repeat the mistake, or not use it?
+Targets:
+${t.length ? t.map(m=>`- id ${m.id}: correct form "${m.corrected}" (past error "${m.original}")`).join('\n') : '(none)'}
+
+TRANSCRIPT:
+${transcript}`;
+}
+
+/* ---------- audio: recording (WAV 16 kHz) ---------- */
+let actx=null, stream=null, srcNode=null, proc=null, chunks=[];
+function audioCtx(){
+  if (!actx){ const C = window.AudioContext||window.webkitAudioContext; actx = new C(); }
+  return actx;
+}
+try{ if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; }catch(e){}
+async function recStart(){
+  stopSpeak();
+  const ctx = audioCtx(); await ctx.resume();
+  stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, channelCount:1}});
+  srcNode = ctx.createMediaStreamSource(stream);
+  proc = ctx.createScriptProcessor(4096,1,1);
+  chunks = [];
+  proc.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  srcNode.connect(proc); proc.connect(ctx.destination);
+}
+function recStop(){
+  try{ srcNode?.disconnect(); proc?.disconnect(); }catch(e){}
+  stream?.getTracks().forEach(t=>t.stop());
+  const rate = actx.sampleRate, len = chunks.reduce((a,c)=>a+c.length,0);
+  const all = new Float32Array(len); let o=0; for (const c of chunks){ all.set(c,o); o+=c.length; }
+  const out = 16000, ratio = rate/out, n = Math.floor(len/ratio);
+  const pcm = new Int16Array(n);
+  for (let i=0;i<n;i++){ const s = Math.max(-1,Math.min(1, all[Math.floor(i*ratio)])); pcm[i] = s<0 ? s*0x8000 : s*0x7fff; }
+  return {wav: wavBlob(pcm, out), seconds: n/out};
+}
+function wavBlob(pcm, rate){
+  const b = new ArrayBuffer(44 + pcm.length*2), v = new DataView(b);
+  const w = (o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4,36+pcm.length*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,pcm.length*2,true);
+  new Int16Array(b,44).set(pcm);
+  return new Blob([b],{type:'audio/wav'});
+}
+const b64 = blob => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(blob); });
+
+/* ---------- audio: voice of Sam ---------- */
+const player = $('player');
+let ttsOff = false, playUrl = null;
+function unlockAudio(){
+  // a user tap unlocks the <audio> element so later replies can play, even with the silent switch on
+  try{ player.src = URL.createObjectURL(wavBlob(new Int16Array(800),16000)); player.play().catch(()=>{}); }catch(e){}
+  try{ audioCtx().resume(); }catch(e){}
+}
+function stopSpeak(){ try{ player.pause(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
+async function speak(text, force){
+  if (!S.voiceOn && !force) return;
+  stopSpeak();
+  if (S.models?.tts && !ttsOff){
+    try{
+      const j = await gem(S.models.tts, {contents:[{parts:[{text:`Say in a warm, friendly British voice, clearly and a little slowly: ${text}`}]}],
+        generationConfig:{responseModalities:['AUDIO'], speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Puck'}}}}});
+      const part = (j?.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData);
+      if (part){
+        const rate = +((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1] || 24000;
+        const bin = atob(part.inlineData.data), bytes = new Uint8Array(bin.length);
+        for (let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+        if (playUrl) URL.revokeObjectURL(playUrl);
+        playUrl = URL.createObjectURL(wavBlob(new Int16Array(bytes.buffer, 0, bytes.length>>1), rate));
+        player.src = playUrl; await player.play(); return;
+      }
+    }catch(e){ if (e?.status===429 || e?.status===404) ttsOff = true; /* free voice quota used: phone voice for the rest of this session */ }
+  }
+  try{
+    const u = new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=0.95;
+    const vs = speechSynthesis.getVoices(); const v = vs.find(x=>/^en[-_]GB/i.test(x.lang)) || vs.find(x=>/^en/i.test(x.lang)); if (v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- session flow ---------- */
+function apiContents(extraUser){
+  const c = [{role:'user', parts:[{text:'(Session starts. Greet me in one short sentence and ask how my day was. "heard" is empty.)'}]}];
+  for (const m of S.cur.messages) c.push({role: m.r==='a'?'model':'user', parts:[{text: m.r==='a' ? m.t : `(He said:) ${m.t}`}]});
+  if (extraUser) c.push({role:'user', parts: extraUser});
+  return c;
+}
+async function turn(extraUser){
+  S.busy=true; S.err=''; render();
+  try{
+    const j = await chatCall({systemInstruction:{parts:[{text:convPrompt()}]}, contents: apiContents(extraUser),
+      generationConfig:{responseMimeType:'application/json', responseSchema:turnSchema, temperature:0.8}});
+    const o = parseJSON(textOf(j)) || {reply:textOf(j), heard:''};
+    if (extraUser){
+      const heard = String(o.heard||'').trim() || S.pendingText || '(inaudible)';
+      S.cur.messages.push({r:'u', t:heard});
+      for (const w of (o.unclear||[])) if (w && !S.cur.unclear.includes(w)) S.cur.unclear.push(String(w));
+    }
+    const reply = String(o.reply||'').trim() || "Sorry, could you say that again?";
+    S.cur.messages.push({r:'a', t:reply});
+    store.set('cur', S.cur);
+    S.busy=false; S.pending=null; S.pendingText=null; render(); speak(reply);
+  }catch(e){
+    S.busy=false; S.err = errText(e); render();
+  }
+}
+async function startSession(){
+  unlockAudio();
+  S.cur = {at: Date.now(), messages:[], unclear:[]};
+  store.set('cur', S.cur);
+  S.view='talk'; render();
+  await turn(null);
+}
+async function micTap(){
+  if (S.busy) return;
+  if (!S.rec){
+    unlockAudio();
+    try{ await recStart(); S.rec=true; S.err=''; render(); }
+    catch(e){ S.err = "Je n'ai pas accès au micro. Autorise-le pour Safari : Réglages > Apps > Safari > Microphone."; render(); }
+    return;
+  }
+  S.rec=false;
+  const {wav, seconds} = recStop();
+  if (seconds < 0.6){ S.err='Enregistrement trop court. Appuie, parle, puis appuie de nouveau.'; render(); return; }
+  const data = await b64(wav);
+  S.pending = [{inlineData:{mimeType:'audio/wav', data}}, {text:'(This is my spoken answer.)'}];
+  await turn(S.pending);
+}
+async function sendTyped(){
+  const ta=$('typed'); const t=(ta?.value||'').trim(); if (!t || S.busy) return;
+  unlockAudio();
+  S.pendingText = t; ta.value='';
+  S.pending = [{text:`(He typed instead of speaking, "heard" = this text exactly:) ${t}`}];
+  await turn(S.pending);
+}
+async function finish(){
+  stopSpeak();
+  if (S.rec){ S.rec=false; recStop(); }
+  const userTurns = S.cur.messages.filter(m=>m.r==='u').length;
+  if (!userTurns){ S.cur=null; store.set('cur',null); S.view='home'; render(); return; }
+  S.view='report'; S.report=null; S.busy=true; S.err=''; render();
+  let rep;
+  try{
+    const j = await chatCall({contents:[{role:'user',parts:[{text:reportPrompt()}]}], generationConfig:{responseMimeType:'application/json', temperature:0.2}});
+    rep = parseJSON(textOf(j));
+    if (!rep) throw new ApiErr(0,'réponse illisible');
+  }catch(e){ S.busy=false; S.err = errText(e) + ' Ta conversation est gardée : réessaie le bilan.'; render(); return; }
+  const now = Date.now();
+  const sess = {
+    id:`s${S.cur.at}`, at:S.cur.at, date:dayKey(new Date(S.cur.at)), turns:userTurns, transcript:S.cur.messages,
+    summary_fr:String(rep.summary_fr||''), strengths_fr:(rep.strengths_fr||[]).map(String).slice(0,3),
+    fluency:Math.max(1,Math.min(10,parseInt(rep.fluency)||5)),
+    mistakes:(rep.mistakes||[]).slice(0,6).map(m=>({original:String(m.original||''),corrected:String(m.corrected||''),type:TYPES[m.type]?m.type:'other',explanation_fr:String(m.explanation_fr||'')})),
+    unclear:(S.cur.unclear||[]).slice(0,6),
+    vocab:(rep.vocab||[]).slice(0,3).map(v=>({basic:String(v.basic||''),richer:String(v.richer||''),example:String(v.example||'')})),
+    review:[]
+  };
+  const byId = Object.fromEntries(S.mistakes.map(m=>[m.id,m]));
+  for (const r of (rep.review||[])){
+    const m = byId[r.id]; if (!m) continue;
+    const res = ['correct','repeated','not_used'].includes(r.result)?r.result:'not_used';
+    sess.review.push({corrected:m.corrected, result:res});
+    if (res==='correct'){ m.ok=(m.ok||0)+1; if (m.ok>=2) m.mastered=true; }
+    if (res==='repeated'){ m.hits=(m.hits||1)+1; m.ok=0; m.lastAt=now; }
+  }
+  sess.mistakes.forEach((mm,i)=>S.mistakes.push({id:`m${now}_${i}`, ...mm, hits:1, ok:0, mastered:false, firstAt:now, lastAt:now}));
+  S.sessions.unshift(sess); save();
+  S.cur=null; store.set('cur',null);
+  S.report=sess; S.busy=false; render();
+}
+
+/* ---------- views ---------- */
+const micSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const stopSvg = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+const heroSvg = '<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M30 40h110a22 22 0 0 1 22 22v44a22 22 0 0 1-22 22H82l-30 26v-26H30a22 22 0 0 1-22-22V62a22 22 0 0 1 22-22z" fill="#fff" opacity=".18"/><path d="M78 92h96a18 18 0 0 1 18 18v36a18 18 0 0 1-18 18h-14v22l-26-22H78a18 18 0 0 1-18-18v-36a18 18 0 0 1 18-18z" fill="#fff"/><circle cx="104" cy="128" r="6" fill="#d93a2f"/><circle cx="126" cy="128" r="6" fill="#d93a2f"/><circle cx="148" cy="128" r="6" fill="#d93a2f"/></svg>';
+
+function vSetup(){
+  return [
+    el('h1',{}, S.key ? 'Réglages' : 'Bienvenue'),
+    S.key ? null : el('p',{}, "Daily Talk utilise Gemini, l'IA gratuite de Google, pour comprendre ta voix et te répondre. Il faut une clé gratuite, une seule fois :"),
+    el('ol',{},
+      el('li',{}, 'Ouvre ', el('a',{href:'https://aistudio.google.com/apikey',target:'_blank',rel:'noopener'}, 'aistudio.google.com/apikey'), ' et connecte-toi avec ton compte Google.'),
+      el('li',{}, 'Touche « Create API key » (Créer une clé API). Pas besoin de carte bancaire.'),
+      el('li',{}, 'Copie la clé, reviens ici et colle-la ci-dessous.')),
+    el('div',{cls:'typerow'}, el('input',{type:'password',id:'key',placeholder:'Colle ta clé ici',autocomplete:'off'})),
+    el('p',{style:'margin-top:10px'}, el('button',{cls:'pri',id:'saveKey',on:{click:saveKey},disabled:S.busy}, S.busy?'Vérification…':'Enregistrer la clé')),
+    S.err ? el('div',{cls:'err'}, S.err) : null,
+    S.key && S.models ? el('p',{cls:'tag'}, `Clé enregistrée sur ce téléphone. Modèles : ${S.models.chat}${S.models.tts?', voix '+S.models.tts:', voix du téléphone'}.`) : null,
+    el('p',{cls:'tag'}, "La clé et tes séances restent sur ce téléphone. Sur l'offre gratuite, Google peut utiliser les conversations pour améliorer ses produits."),
+    S.key ? [
+      el('h2',{}, 'Voix de Sam'),
+      el('button',{cls:'sec',on:{click:()=>{S.voiceOn=!S.voiceOn; store.set('voice',S.voiceOn); render();}}}, S.voiceOn?'Lecture automatique : oui':'Lecture automatique : non'),
+      el('h2',{}, 'Sauvegarde'),
+      el('p',{}, 'Copie tes données pour les garder ou les mettre sur un autre appareil.'),
+      el('div',{cls:'typerow'}, el('button',{cls:'sec',on:{click:copyData}}, 'Copier mes données'), el('button',{cls:'sec',on:{click:()=>{S.showImport=!S.showImport;render();}}}, 'Importer')),
+      S.showImport ? [el('textarea',{id:'imp',rows:'4',placeholder:'Colle tes données ici',style:'margin-top:10px'}), el('p',{style:'margin-top:8px'}, el('button',{cls:'pri',on:{click:importData}}, 'Importer ces données'))] : null,
+      S.note ? el('p',{cls:'tag'}, S.note) : null
+    ] : null
+  ];
+}
+async function saveKey(){
+  const k = ($('key')?.value||'').trim(); if (!k){ S.err='Colle ta clé d’abord.'; render(); return; }
+  const old = S.key; S.key=k; S.busy=true; S.err=''; render();
+  try{ await pickModels(); store.set('key',k); S.busy=false; S.view='home'; render(); }
+  catch(e){ S.key=old; S.busy=false; S.err = e?.status===400||e?.status===403 ? "Cette clé ne marche pas. Vérifie que tu l'as copiée en entier." : errText(e); render(); }
+}
+async function copyData(){
+  try{ await navigator.clipboard.writeText(JSON.stringify({sessions:S.sessions, mistakes:S.mistakes})); S.note='Données copiées.'; }catch(e){ S.note='Copie impossible ici.'; }
+  render();
+}
+function importData(){
+  const o = parseJSON($('imp')?.value||'');
+  if (!o || !Array.isArray(o.sessions) || !Array.isArray(o.mistakes)){ S.note='Données non reconnues.'; render(); return; }
+  S.sessions=o.sessions; S.mistakes=o.mistakes; save(); S.note=`${plural(o.sessions.length,'séance')} importée${o.sessions.length>1?'s':''}.`; S.showImport=false; render();
+}
+
+function vHome(){
+  const t = reviewTargets(), n=S.sessions.length;
+  const avg = n ? (S.sessions.slice(0,5).reduce((a,s)=>a+s.fluency,0)/Math.min(5,n)).toFixed(1) : '–';
+  return [
+    el('section',{cls:'hero'},
+      el('span',{html:heroSvg}),
+      el('small',{}, fmtDate(Date.now())),
+      el('h1',{}, n ? 'How was your day?' : 'Tell me about your day'),
+      el('p',{}, 'Raconte ta journée en anglais à voix haute. Sam te répond et te pose des questions. Bilan à la fin.'),
+      el('button',{cls:'pri',id:'go',on:{click:startSession}}, n ? 'Commencer la séance' : 'Première séance')),
+    el('div',{cls:'stats'},
+      el('div',{cls:'stat'}, el('b',{}, streak()), el('span',{}, 'jours de suite')),
+      el('div',{cls:'stat'}, el('b',{}, n), el('span',{}, 'séances')),
+      el('div',{cls:'stat'}, el('b',{}, avg), el('span',{}, 'aisance /10'))),
+    el('h2',{}, 'À retravailler aujourd’hui'),
+    el('p',{}, el('span',{cls:'mode'}, richMode() ? 'Mode vocabulaire enrichi' : 'Mode consolidation')),
+    t.length ? t.map(m=>el('div',{cls:'card'},
+        el('div',{cls:'wrong'}, m.original), el('div',{cls:'right'}, m.corrected),
+        el('div',{cls:'tag'}, TYPES[m.type]||'Autre', m.hits>1?` · revue ${m.hits} fois`:'', m.ok?` · réussie ${m.ok}/2`:'')))
+      : el('p',{cls:'tag'}, n ? 'Aucune faute en attente. Bravo !' : 'Tes fautes des séances précédentes apparaîtront ici. Sam les glissera dans la discussion pour que tu les retravailles.')
+  ];
+}
+function vTalk(){
+  return [el('div',{cls:'chat'},
+    S.cur.messages.map(m=> m.r==='a'
+      ? el('div',{cls:'msg a'}, m.t, el('button',{cls:'say',on:{click:()=>{unlockAudio(); speak(m.t,true);}}}, 'Réécouter'))
+      : el('div',{cls:'msg u'}, m.t)),
+    S.busy ? el('div',{cls:'msg a typing'}, S.pending ? 'Sam écoute…' : 'Sam réfléchit…') : null,
+    S.err ? el('div',{cls:'err'}, S.err, ' ', S.pending || !S.cur.messages.length ? el('button',{cls:'ghost',on:{click:()=>turn(S.pending)}}, 'Renvoyer') : null) : null
+  )];
+}
+function composer(){
+  if (S.view!=='talk') return null;
+  return el('div',{cls:'compose'},
+    el('button',{cls:'talk'+(S.rec?' on':''),id:'mic','aria-label':S.rec?'Envoyer':'Parler',html:S.rec?stopSvg:micSvg,on:{click:micTap},disabled:S.busy&&!S.rec}),
+    el('div',{cls:'hint'}, S.rec ? 'Je t’écoute… Appuie quand tu as fini.' : 'Appuie, parle en anglais, puis appuie de nouveau.'),
+    S.typing ? el('div',{cls:'typerow'}, el('input',{type:'text',id:'typed',placeholder:'Écrire en anglais…',on:{keydown:e=>{if(e.key==='Enter')sendTyped();}}}), el('button',{cls:'sec',on:{click:sendTyped}}, 'Envoyer'))
+             : el('button',{cls:'ghost',on:{click:()=>{S.typing=true;render();}}}, 'Écrire plutôt')
+  );
+}
+function vReport(){
+  const r = S.report;
+  if (!r) return [ S.busy ? el('p',{cls:'typing'},'Je prépare ton bilan…') : null,
+    S.err ? el('div',{cls:'err'}, S.err, ' ', el('button',{cls:'ghost',on:{click:finish}}, 'Réessayer'), el('button',{cls:'ghost',on:{click:()=>{S.view='talk';S.err='';render();}}}, 'Retour à la discussion')) : null ];
+  const col = v => v==='correct'?'var(--ok)':v==='repeated'?'var(--redk)':'var(--mute)';
+  return [
+    el('p',{cls:'tag'}, fmtDate(r.at), ' · ', plural(r.turns,'réponse')),
+    el('h1',{}, 'Ton bilan'),
+    el('div',{cls:'hrow'}, el('b',{}, 'Aisance'), el('b',{}, `${r.fluency}/10`)),
+    el('div',{cls:'bar'}, el('i',{style:`width:${r.fluency*10}%`})),
+    el('p',{style:'margin-top:12px'}, r.summary_fr),
+    r.strengths_fr.length ? el('div',{cls:'card'}, el('b',{},'Ce qui va bien'), r.strengths_fr.map(s=>el('div',{},'· ',s))) : null,
+    el('h2',{}, `Grammaire et conjugaison (${r.mistakes.length})`),
+    r.mistakes.length ? r.mistakes.map(m=>el('div',{cls:'card'},
+      el('div',{cls:'wrong'}, m.original), el('div',{cls:'right'}, m.corrected),
+      el('div',{cls:'tag'}, TYPES[m.type]), el('p',{style:'margin:6px 0 0'}, m.explanation_fr)))
+      : el('p',{}, 'Aucune faute importante. Excellent !'),
+    r.review.length ? [el('h2',{},'Fautes revues'), r.review.map(v=>el('div',{cls:'card hrow'}, el('span',{}, v.corrected),
+      el('b',{style:`color:${col(v.result)}`}, v.result==='correct'?'Réussi':v.result==='repeated'?'À revoir':'Pas utilisé')))] : null,
+    r.unclear.length ? [el('h2',{},'Mots pas clairs'), el('p',{cls:'tag'},'Sam a eu du mal à comprendre ces mots. Écoute-les et répète-les.'),
+      r.unclear.map(w=>el('div',{cls:'card hrow'}, el('b',{}, w), el('button',{cls:'ghost',on:{click:()=>{unlockAudio();speak(w,true);}}}, 'Écouter')))] : null,
+    r.vocab.length ? [el('h2',{},'Pour enrichir ton vocabulaire'), r.vocab.map(v=>el('div',{cls:'card'}, el('div',{}, v.basic,' → ', el('b',{}, v.richer)), el('div',{cls:'tag'}, v.example)))] : null,
+    el('p',{style:'margin-top:20px'}, el('button',{cls:'pri',on:{click:()=>{S.view='home';S.report=null;render();}}}, 'Terminé'))
+  ];
+}
+function vProg(){
+  const n=S.sessions.length;
+  if (!n) return [el('h1',{},'Mes progrès'), el('p',{},'Fais ta première séance pour voir ta courbe ici.')];
+  const last = S.sessions.slice(0,12).reverse();
+  const counts={}; for (const m of S.mistakes) counts[m.type]=(counts[m.type]||0)+1;
+  const maxC = Math.max(1,...Object.values(counts));
+  const mastered = S.mistakes.filter(m=>m.mastered).length;
+  return [
+    el('h1',{},'Mes progrès'),
+    el('div',{cls:'stats'},
+      el('div',{cls:'stat'}, el('b',{}, streak()), el('span',{},'jours de suite')),
+      el('div',{cls:'stat'}, el('b',{}, mastered), el('span',{},'fautes corrigées')),
+      el('div',{cls:'stat'}, el('b',{}, S.mistakes.length-mastered), el('span',{},'à retravailler'))),
+    el('h2',{},'Aisance, séance par séance'),
+    el('div',{cls:'bars'}, last.map(s=>el('div',{}, el('b',{style:'color:var(--ink)'}, s.fluency), el('i',{style:`height:${s.fluency*10}%`}), new Date(s.at).getDate()+'/'+(new Date(s.at).getMonth()+1)))),
+    el('h2',{},'Tes fautes par type'),
+    Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>el('div',{style:'margin-bottom:10px'},
+      el('div',{cls:'hrow'}, el('span',{}, TYPES[k]||'Autre'), el('b',{}, v)), el('div',{cls:'bar'}, el('i',{style:`width:${v/maxC*100}%`})))),
+    el('h2',{},'Historique'),
+    el('div',{cls:'list'}, S.sessions.slice(0,30).map(s=>el('button',{cls:'sess',on:{click:()=>{S.report=s;S.view='report';render();}}},
+      el('div',{cls:'hrow'}, el('b',{}, fmtDate(s.at)), el('span',{}, `${s.fluency}/10`)),
+      el('div',{cls:'tag'}, plural(s.mistakes.length,'faute'), ' · ', plural(s.turns,'réponse')))))
+  ];
+}
+
+function render(){
+  const main=$('main');
+  const views = {setup:vSetup, talk:vTalk, report:vReport, prog:vProg, home:vHome};
+  main.replaceChildren(...[].concat((views[S.view]||vHome)()).flat(3).filter(Boolean));
+  const c = composer(); $('composer').replaceChildren(...(c?[c]:[]));
+  $('hdr').replaceChildren(...(S.view==='talk' ? [
+    el('button',{cls:'ghost',on:{click:()=>{S.voiceOn=!S.voiceOn; store.set('voice',S.voiceOn); if(!S.voiceOn) stopSpeak(); render();}}}, S.voiceOn?'Voix : oui':'Voix : non'),
+    el('button',{cls:'sec',on:{click:finish},disabled:S.busy||S.rec}, 'Terminer')] : []));
+  $('nav').style.display = (S.view==='talk' || !S.key) ? 'none' : '';
+  $('nHome').setAttribute('aria-current', S.view==='home'||S.view==='report');
+  $('nProg').setAttribute('aria-current', S.view==='prog');
+  $('nSet').setAttribute('aria-current', S.view==='setup');
+  if (S.view==='talk') main.scrollTop = main.scrollHeight;
+}
+$('nHome').addEventListener('click',()=>{S.view='home';S.err='';render();});
+$('nProg').addEventListener('click',()=>{S.view='prog';S.err='';render();});
+$('nSet').addEventListener('click',()=>{S.view='setup';S.err='';S.note='';render();});
+if (S.cur && !S.cur.unclear) S.cur.unclear=[];
+render();
+if (S.key && !S.models) pickModels().then(render).catch(()=>{});
+}
+</script>
+</body>
+</html>
